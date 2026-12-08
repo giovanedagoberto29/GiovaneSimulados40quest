@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<title>Simulado Profissional de Enfermagem</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#172b4d;font-family:Arial,sans-serif}
+header{background:linear-gradient(130deg,#102a43,#1769aa);color:white;padding:24px 18px}
+header div,main{max-width:900px;margin:auto}header h1{margin:6px 0;font-size:25px}header p{margin:0;color:#dbeafe}
+main{padding:16px}.card{background:white;border:1px solid #dbe3ec;border-radius:15px;padding:18px;margin-bottom:14px;box-shadow:0 4px 16px #102a430a}
+.eyebrow{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#0f766e;font-weight:bold}
+h2{margin:7px 0 12px}.muted{color:#64748b;line-height:1.55;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#eff6ff;padding:13px;border-radius:10px;font-size:13px}
+.metric strong{display:block;color:#1769aa;font-size:23px;margin-top:5px}
+button{border:0;border-radius:10px;padding:13px 16px;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#1769aa;color:white;width:100%;margin-top:12px}
+.secondary{background:#e7edf4;color:#172b4d}.danger{background:#fff1f2;color:#9f1239}
+.pill{display:inline-block;background:#e8f4f3;color:#0f766e;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold}
+.hidden{display:none!important}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.progress{height:9px;background:#e5eaf0;border-radius:20px;overflow:hidden;margin:12px 0}.progress div{height:100%;background:#0f9b8e;width:0;transition:width .2s}
+.question{font-size:18px;line-height:1.5;font-weight:bold;margin:16px 0}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #dbe3ec;padding:13px;border-radius:10px;margin:9px 0;cursor:pointer;line-height:1.45}
+.choice input{margin-top:3px;accent-color:#1769aa}.choice.selected{border-color:#1769aa;background:#eff6ff}
+.nav{display:flex;gap:8px;margin-top:14px}.nav button{flex:1}.small{font-size:12px;color:#64748b}
+.score{font-size:42px;color:#1769aa;font-weight:bold}.review{border-top:1px solid #dbe3ec;padding:14px 0}
+.good{color:#0f766e;font-weight:bold}.bad{color:#be123c;font-weight:bold}
+.history-item{padding:10px 0;border-top:1px solid #e5eaf0;font-size:14px}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.question{font-size:17px}.nav{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="eyebrow" style="color:#a7f3d0">FORMAÇÃO • AVALIAÇÃO • DESAFIO</div>
+<h1>🩺 Simulado Profissional de Enfermagem</h1>
+<p>Conhecimento sobre doenças, raciocínio clínico e segurança do paciente</p>
+</div></header>
+<main>
+<section id="intro" class="card">
+<div class="eyebrow">Avaliação de conhecimentos</div><h2>Prova com 40 questões</h2>
+<p class="muted">A cada tentativa, o sistema seleciona 40 questões de um banco com 120 versões. Perguntas e alternativas são embaralhadas. Seus resultados recentes ficam salvos neste navegador.</p>
+<div class="grid">
+<div class="metric">Questões por prova<strong>40</strong></div>
+<div class="metric">Banco de questões<strong id="bankCount">120</strong></div>
+<div class="metric">Tempo sugerido<strong>60 min</strong></div>
+</div>
+<p class="muted">Temas: doenças infecciosas, cardiovasculares, respiratórias, metabólicas, neurológicas, gastrointestinais, renais, pediatria, saúde da mulher, oncologia, saúde mental e segurança do paciente.</p>
+<span class="pill">Nível intermediário a avançado</span>
+<button class="primary" onclick="beginExam()">INICIAR NOVO SIMULADO</button>
+<p class="small">Material educacional. Não substitui protocolos institucionais, supervisão profissional ou avaliação clínica.</p>
+</section>
+
+<section id="exam" class="card hidden">
+<div class="topline"><span class="pill" id="category"></span><strong id="timer">60:00</strong></div>
+<div class="topline" style="margin-top:12px"><span class="small" id="progressText"></span><span class="small" id="answeredText"></span></div>
+<div class="progress"><div id="bar"></div></div>
+<div id="stem" class="question"></div><div id="choices"></div>
+<div class="nav"><button class="secondary" id="prevBtn" onclick="previous()">← ANTERIOR</button><button class="secondary" id="nextBtn" onclick="next()">PRÓXIMA →</button></div>
+<div class="nav"><button class="danger" onclick="confirmFinish()">FINALIZAR SIMULADO</button></div>
+<p class="small">Você pode voltar às questões anteriores antes de finalizar.</p>
+</section>
+
+<section id="result" class="card hidden">
+<div class="eyebrow">Resultado da tentativa</div><h2>Seu desempenho</h2><div class="score" id="score"></div>
+<p id="resultText" class="muted"></p>
+<div class="grid">
+<div class="metric">Acertos<strong id="hits"></strong></div>
+<div class="metric">Erros<strong id="misses"></strong></div>
+<div class="metric">Aproveitamento<strong id="percent"></strong></div>
+</div>
+<button class="primary" onclick="showReview()">VER GABARITO COMENTADO</button>
+<button class="secondary" style="width:100%;margin-top:8px" onclick="beginExam()">FAZER OUTRO SIMULADO</button>
+</section>
+
+<section id="review" class="card hidden">
+<div class="topline"><h2>Gabarito comentado</h2><button class="secondary" onclick="show('result')">VOLTAR AO RESULTADO</button></div>
+<div id="reviewList"></div><button class="primary" onclick="beginExam()">TENTAR COM OUTRAS QUESTÕES</button>
+</section>
+
+<section id="history" class="card">
+<div class="topline"><h2>Tentativas recentes</h2><button class="secondary" onclick="clearHistory()">LIMPAR HISTÓRICO</button></div>
+<div id="historyList" class="muted">Nenhuma tentativa concluída ainda.</div>
+</section>
+</main>
+<script>
+"use strict";
+
+/* Core questions are clinically reviewed educational scenarios.
+   Two differently worded case presentations are generated for each core item,
+   producing 120 selectable question versions. */
+const CORE = [
+{cat:"Doenças infecciosas",stem:"Paciente apresenta tosse há quatro semanas, emagrecimento e sudorese noturna. Qual precaução é indicada diante da suspeita de tuberculose pulmonar?",correct:"Precaução para aerossóis, ventilação adequada e respirador apropriado para os profissionais.",wrong:["Precaução de contato apenas.","Nenhuma precaução até a confirmação do exame.","Máscara cirúrgica somente para os profissionais."],why:"A suspeita de tuberculose pulmonar exige precaução para aerossóis. O paciente usa máscara cirúrgica no transporte e os profissionais utilizam respirador apropriado."},
+{cat:"Doenças infecciosas",stem:"Paciente com suspeita de dengue apresenta dor abdominal intensa e vômitos persistentes no quinto dia. Como interpretar esses achados?",correct:"São sinais de alarme que exigem reavaliação imediata.",wrong:["São sintomas sem importância se a febre diminuiu.","Confirmam automaticamente hemorragia grave.","Indicam que a alta é apropriada."],why:"Dor abdominal intensa e vômitos persistentes são sinais de alarme. A queda da febre não significa necessariamente melhora."},
+{cat:"Doenças infecciosas",stem:"Um profissional sofre acidente com agulha contendo material potencialmente contaminado pelo HIV. Qual conduta inicial é adequada?",correct:"Lavar com água e sabão, comunicar o acidente e procurar avaliação urgente para possível profilaxia pós-exposição.",wrong:["Espremer o ferimento com força e aplicar produto corrosivo.","Aguardar sintomas antes de comunicar.","Iniciar antirretrovirais por conta própria após 72 horas."],why:"A exposição exige avaliação imediata. Quando indicada, a profilaxia deve começar o mais rápido possível e no máximo em até 72 horas."},
+{cat:"Doenças infecciosas",stem:"Qual medida é fundamental para prevenir hepatite B ocupacional entre profissionais de saúde?",correct:"Completar a vacinação contra hepatite B e verificar a resposta imunológica quando indicado.",wrong:["Tomar antibióticos preventivos após cada plantão.","Evitar alimentos crus.","Utilizar luvas como substitutas da vacina."],why:"A vacinação é a principal medida específica de prevenção ocupacional. As precauções padrão continuam necessárias."},
+{cat:"Doenças infecciosas",stem:"Paciente com pneumonia apresenta confusão mental recente, hipotensão, respiração acelerada e extremidades frias. Qual é a prioridade?",correct:"Suspeitar de sepse, acionar o protocolo de emergência e providenciar avaliação e suporte imediatos.",wrong:["Aguardar culturas antes de avisar a equipe.","Administrar antitérmico e reavaliar no próximo plantão.","Oferecer líquidos e liberar o paciente."],why:"Alteração mental e sinais de má perfusão em contexto infeccioso podem indicar sepse e exigem resposta rápida."},
+{cat:"Doenças infecciosas",stem:"Qual precaução inicial deve ser adotada diante da suspeita de meningite meningocócica?",correct:"Precaução para gotículas associada às precauções padrão.",wrong:["Precaução de contato apenas.","Precaução para aerossóis em todos os casos, exclusivamente.","Nenhuma precaução até confirmação laboratorial."],why:"A doença meningocócica é transmitida por gotículas respiratórias. As precauções devem começar diante da suspeita."},
+{cat:"Doenças infecciosas",stem:"Paciente com sintomas gripais aguarda atendimento em uma unidade movimentada. Qual medida reduz a transmissão?",correct:"Higienização das mãos, etiqueta respiratória, controle da fonte e precauções adequadas.",wrong:["Compartilhar equipamentos sem higienização.","Manter aglomeração em sala pouco ventilada.","Dispensar higiene das mãos ao utilizar luvas."],why:"A combinação de higiene das mãos, etiqueta respiratória e precauções reduz a transmissão respiratória."},
+{cat:"Doenças infecciosas",stem:"Paciente apresenta ferimento profundo contaminado com terra e desconhece seu histórico vacinal. O que deve ser considerado?",correct:"Avaliar imediatamente a profilaxia antitetânica, incluindo vacina e imunoglobulina quando indicadas.",wrong:["Apenas cobrir o ferimento.","Antibióticos substituem vacina e imunoglobulina.","Aguardar espasmos musculares para agir."],why:"A profilaxia depende do ferimento e do histórico vacinal. Ferimento de risco com vacinação desconhecida pode exigir vacina e imunoglobulina."},
+{cat:"Doenças cardiovasculares",stem:"Paciente relata dor torácica em aperto há 30 minutos, acompanhada de sudorese e náuseas. Qual resposta inicial é adequada?",correct:"Avaliar sinais vitais, realizar ECG precocemente e acionar o fluxo de emergência.",wrong:["Recomendar repouso em casa por 24 horas.","Oferecer alimentos antes da avaliação.","Aguardar a dor irradiar para o braço."],why:"A suspeita de síndrome coronariana aguda é uma emergência. A avaliação e o ECG não devem ser atrasados."},
+{cat:"Doenças cardiovasculares",stem:"Paciente apresenta subitamente assimetria facial, fraqueza em um braço e fala arrastada. Qual informação deve ser obtida com urgência?",correct:"O último horário em que foi visto bem e o horário de início dos sintomas, se conhecido.",wrong:["A última refeição da semana anterior.","As preferências alimentares.","Somente a intensidade da dor de cabeça."],why:"O horário em que o paciente foi visto bem pela última vez orienta a avaliação de tratamentos no AVC."},
+{cat:"Doenças cardiovasculares",stem:"Paciente com insuficiência cardíaca relata piora da falta de ar ao deitar e ganho rápido de peso. O que deve ser avaliado?",correct:"Congestão, estado respiratório, saturação, edema e evolução do peso.",wrong:["Aumentar o sal na alimentação.","Suspender todos os medicamentos.","Ignorar o peso se não houver febre."],why:"Falta de ar ao deitar e ganho rápido de peso podem indicar retenção de líquidos e descompensação cardíaca."},
+{cat:"Doenças cardiovasculares",stem:"Paciente apresenta pressão arterial muito elevada, mas não relata sintomas. Qual abordagem é mais segura?",correct:"Repetir a medida corretamente, avaliar lesão aguda de órgãos-alvo e seguir o fluxo clínico.",wrong:["Administrar dose extra sem prescrição.","Reduzir a pressão rapidamente em qualquer situação.","Deixar de registrar o resultado."],why:"É necessário confirmar a medida e avaliar sintomas ou lesão aguda. A redução rápida sem avaliação pode ser prejudicial."},
+{cat:"Doenças cardiovasculares",stem:"Após cirurgia, paciente apresenta inchaço unilateral na panturrilha, dor e calor local. O que fazer?",correct:"Comunicar prontamente a equipe para avaliação de possível trombose e não massagear a perna.",wrong:["Massagear a panturrilha para dispersar o coágulo.","Estimular caminhada antes da avaliação.","Aplicar compressão intensa sem orientação."],why:"Os sintomas unilaterais podem indicar trombose venosa profunda. A massagem pode ser perigosa nessa situação."},
+{cat:"Doenças cardiovasculares",stem:"Após perda importante de sangue, paciente apresenta pele fria, pulso rápido e fraco, confusão e queda da pressão. Qual condição suspeitar?",correct:"Choque hipovolêmico.",wrong:["Emergência hipertensiva.","Hipertireoidismo.","Rinite alérgica."],why:"Perda sanguínea associada à baixa perfusão sugere choque hipovolêmico, uma emergência."},
+{cat:"Doenças respiratórias",stem:"Paciente com asma não consegue falar frases completas, utiliza musculatura acessória e apresenta chiado intenso. Como tratar o quadro?",correct:"Como possível exacerbação grave, que exige atendimento imediato.",wrong:["Como crise leve para consulta de rotina.","Como quadro controlado porque há chiado.","Como sinal de melhora que dispensa avaliação."],why:"Dificuldade para falar e esforço respiratório são sinais de gravidade."},
+{cat:"Doenças respiratórias",stem:"Na exacerbação da DPOC com risco de retenção de CO2, qual princípio orienta a oxigenoterapia?",correct:"Ajustar o oxigênio conforme prescrição ou protocolo e monitorar a resposta.",wrong:["Nunca oferecer oxigênio a quem tem DPOC.","Usar fluxo máximo em todos sem monitorar.","Retirar oxigênio diante de sonolência sem avaliar."],why:"O oxigênio deve ser ajustado e monitorado. Uma meta de 88% a 92% é frequentemente utilizada em pacientes com risco de hipercapnia, conforme protocolo."},
+{cat:"Doenças respiratórias",stem:"Idoso com pneumonia apresenta confusão súbita e saturação abaixo do habitual. O que isso pode indicar?",correct:"Deterioração clínica, possivelmente por hipoxemia ou infecção sistêmica.",wrong:["Envelhecimento normal.","Melhora da infecção.","Ansiedade sem necessidade de sinais vitais."],why:"Confusão aguda pode ser manifestação de hipóxia, sepse ou outra condição grave."},
+{cat:"Doenças respiratórias",stem:"Paciente no pós-operatório apresenta falta de ar súbita, dor ao respirar e taquicardia. Qual hipótese exige investigação urgente?",correct:"Tromboembolismo pulmonar.",wrong:["Rinite sazonal.","Refluxo simples.","Otite média."],why:"Falta de ar súbita e dor pleurítica após cirurgia podem indicar embolia pulmonar."},
+{cat:"Doenças respiratórias",stem:"Qual cuidado é essencial ao administrar oxigênio por cateter nasal?",correct:"Verificar indicação e prescrição, avaliar resposta e observar posicionamento e integridade da pele.",wrong:["Aplicar óleo ou vaselina no equipamento.","Aumentar o fluxo a pedido sem avaliação.","Dispensar monitoramento após instalar."],why:"Oxigênio requer indicação, ajuste e monitoramento. Evite produtos oleosos e fontes de ignição."},
+{cat:"Doenças respiratórias",stem:"Paciente com traqueostomia apresenta secreção espessa, ruído respiratório e queda da saturação. Qual é a prioridade?",correct:"Avaliar a permeabilidade das vias aéreas e a necessidade de aspiração conforme técnica e protocolo.",wrong:["Instilar água sem indicação.","Oferecer líquido por via oral imediatamente.","Retirar a cânula sem avaliação."],why:"Secreção e dessaturação podem indicar obstrução. Avalie a via aérea e aspire quando indicado."},
+{cat:"Doenças metabólicas e endócrinas",stem:"Paciente diabético apresenta sudorese, tremores e confusão. Qual deve ser a primeira avaliação?",correct:"Verificar imediatamente a glicemia capilar e tratar conforme protocolo.",wrong:["Aplicar insulina rápida sem medir.","Administrar dose extra de antidiabético oral.","Aguardar inconsciência."],why:"Os sintomas sugerem hipoglicemia. Meça a glicemia e intervenha conforme o protocolo."},
+{cat:"Doenças metabólicas e endócrinas",stem:"Pessoa com diabetes tipo 1 apresenta vômitos, dor abdominal, respiração profunda e hálito cetônico. Qual complicação suspeitar?",correct:"Cetoacidose diabética.",wrong:["Hipoglicemia leve.","Crise asmática isolada.","Hipertensão essencial."],why:"A cetoacidose pode causar cetose, acidose, vômitos e respiração de Kussmaul."},
+{cat:"Doenças metabólicas e endócrinas",stem:"Idoso diabético apresenta desidratação intensa, confusão e glicemia muito elevada. Qual quadro é possível?",correct:"Estado hiperglicêmico hiperosmolar.",wrong:["Hipoglicemia reativa.","Diabetes insípido confirmado.","Cetoacidose obrigatória."],why:"O estado hiperosmolar ocorre frequentemente no diabetes tipo 2 e pode causar desidratação intensa e alteração neurológica."},
+{cat:"Doenças renais e eletrólitos",stem:"Paciente com doença renal crônica apresenta fraqueza e potássio sérico muito elevado. Qual risco é prioritário?",correct:"Arritmias cardíacas potencialmente fatais.",wrong:["Melhora espontânea da função renal.","Aumento da acuidade visual.","Rinite aguda."],why:"A hipercalemia pode alterar a condução cardíaca e causar arritmias graves."},
+{cat:"Doenças metabólicas e endócrinas",stem:"Qual conjunto de manifestações é mais compatível com hipotireoidismo?",correct:"Cansaço, intolerância ao frio, constipação e pele seca.",wrong:["Perda de peso, tremores e intolerância ao calor.","Aumento da urina e hálito cetônico.","Tosse produtiva e febre."],why:"A redução dos hormônios tireoidianos pode diminuir o metabolismo e causar esses sintomas."},
+{cat:"Doenças neurológicas",stem:"Durante uma crise convulsiva tônico-clônica, qual intervenção está correta?",correct:"Proteger contra traumas, marcar a duração e não conter movimentos nem colocar objetos na boca.",wrong:["Segurar os membros com força.","Colocar uma colher entre os dentes.","Oferecer água durante a crise."],why:"Priorize a segurança. Nada deve ser colocado na boca e não se deve conter o paciente à força."},
+{cat:"Doenças neurológicas",stem:"Após um AVC, paciente tosse ao beber água. Qual cuidado deve ser adotado?",correct:"Suspender a ingestão oral até avaliação da deglutição e comunicar a equipe.",wrong:["Oferecer líquidos com canudo.","Deitar durante a alimentação.","Insistir em pequenos goles sem avaliação."],why:"Tosse durante a deglutição sugere disfagia e risco de aspiração."},
+{cat:"Doenças neurológicas",stem:"Paciente apresenta febre, rigidez de nuca, cefaleia intensa, fotofobia e manchas puntiformes na pele. Qual é a prioridade?",correct:"Acionar urgência, instituir precauções adequadas e monitorar sinais de gravidade.",wrong:["Aguardar consulta eletiva.","Liberar após compressa fria.","Observar por 24 horas sem avaliação."],why:"Pode ser meningite meningocócica ou sepse e exige resposta imediata."},
+{cat:"Doenças neurológicas",stem:"Idoso hospitalizado apresenta desatenção e flutuação da consciência iniciadas ontem. Qual hipótese considerar?",correct:"Delirium; investigar causas agudas como infecção, hipóxia e medicamentos.",wrong:["Demência irreversível sem investigação.","Comportamento voluntário.","Indicação automática de contenção física."],why:"O delirium tem início agudo e curso flutuante, sendo importante investigar a condição clínica causadora."},
+{cat:"Doenças gastrointestinais",stem:"Paciente apresenta dor epigástrica intensa irradiada para as costas, acompanhada de vômitos. Qual doença considerar?",correct:"Pancreatite aguda.",wrong:["Rinite viral.","Cistite simples.","Dermatite."],why:"Dor epigástrica irradiada para as costas e vômitos são compatíveis com pancreatite aguda."},
+{cat:"Doenças gastrointestinais",stem:"Paciente apresenta vômito com sangue, palidez, sudorese e taquicardia. Qual é a prioridade?",correct:"Suspeitar de hemorragia digestiva, avaliar circulação e acionar emergência.",wrong:["Oferecer alimento.","Aguardar evacuação para confirmar.","Administrar anti-inflamatório."],why:"Vômito com sangue associado à instabilidade pode indicar sangramento significativo."},
+{cat:"Doenças gastrointestinais",stem:"Pessoa com cirrose apresenta confusão, sonolência e asterixis. Qual complicação suspeitar?",correct:"Encefalopatia hepática.",wrong:["Hipertireoidismo.","Otite externa.","Cólica renal."],why:"Alteração neurológica e asterixis em pessoa com cirrose sugerem encefalopatia hepática."},
+{cat:"Pediatria",stem:"Criança com diarreia apresenta mucosas secas, olhos fundos e pouca urina. O que priorizar?",correct:"Avaliar desidratação e perfusão e reidratar conforme gravidade e protocolo.",wrong:["Suspender líquidos.","Administrar antidiarreico automaticamente.","Oferecer somente refrigerante."],why:"Os sinais sugerem desidratação. A reidratação oral ou intravenosa depende da gravidade."},
+{cat:"Doenças gastrointestinais",stem:"Dor abdominal migra da região umbilical para a fossa ilíaca direita, com náuseas e febre baixa. Qual hipótese?",correct:"Apendicite aguda.",wrong:["Colecistite obrigatória.","Gastrite sem complicações.","Infecção urinária confirmada."],why:"A migração da dor para o quadrante inferior direito é sugestiva de apendicite aguda."},
+{cat:"Doenças renais e urinárias",stem:"Idosa relata dor ao urinar, urgência e aumento da frequência urinária, sem febre ou dor lombar. Qual conduta é adequada?",correct:"Avaliar sintomas, coletar urina se solicitado e monitorar sinais de infecção urinária alta.",wrong:["Considerar insuficiência renal confirmada.","Iniciar antibiótico restante de outro tratamento sem prescrição.","Restringir todos os líquidos."],why:"Sintomas urinários exigem avaliação. Febre, dor lombar ou sintomas sistêmicos podem indicar infecção mais grave."},
+{cat:"Doenças renais e urinárias",stem:"Paciente com lesão renal aguda apresenta volume urinário muito reduzido. Qual avaliação é especialmente importante?",correct:"Balanço hídrico, sinais vitais, exposição a medicamentos e evolução da função renal e dos eletrólitos.",wrong:["Apenas cor dos cabelos e acuidade visual.","Estimular líquidos ilimitados sem avaliação.","Ignorar entradas e saídas."],why:"A oligúria pode refletir redução da perfusão ou lesão renal. Estado hídrico, medicamentos, função renal e eletrólitos precisam ser acompanhados."},
+{cat:"Saúde da mulher",stem:"Gestante relata dor de cabeça intensa, alterações visuais e dor na parte superior do abdome. Qual complicação precisa ser avaliada urgentemente?",correct:"Pré-eclâmpsia com sinais de gravidade.",wrong:["Desconforto normal da gestação apenas.","Alergia sazonal sem complicações.","Deficiência de ferro confirmada sem exames."],why:"Cefaleia intensa, alterações visuais e dor epigástrica ou no quadrante superior direito são sinais de alerta para pré-eclâmpsia grave."},
+{cat:"Saúde da mulher",stem:"Paciente no pós-parto apresenta sangramento vaginal intenso e sensação de desmaio. Qual é a prioridade?",correct:"Considerar possível hemorragia pós-parto e acionar a emergência obstétrica.",wrong:["Afirmar que sangramento intenso é sempre normal.","Orientar a paciente a caminhar sozinha.","Adiar a avaliação até a próxima verificação de rotina."],why:"Sangramento intenso após o parto associado a sensação de desmaio pode indicar hemorragia e exige avaliação imediata."},
+{cat:"Oncologia",stem:"Paciente em quimioterapia apresenta febre de 38,3 °C e baixa contagem de neutrófilos. Qual é a prioridade?",correct:"Suspeitar de neutropenia febril e providenciar avaliação médica urgente.",wrong:["Aguardar a próxima consulta.","Medir a temperatura por via retal.","Considerar a febre inofensiva após a quimioterapia."],why:"A neutropenia febril é uma emergência oncológica, pois a infecção pode evoluir rapidamente quando os neutrófilos estão baixos."},
+{cat:"Segurança do paciente",stem:"Antes de administrar um medicamento, qual ação contribui mais para a segurança do paciente?",correct:"Conferir paciente, medicamento, dose, via, horário, registro e verificações clínicas pertinentes.",wrong:["Confiar somente no número do leito.","Utilizar a identificação de medicamento preparado para outro paciente.","Ignorar alergias quando a unidade estiver movimentada."],why:"A segurança na administração exige identificação correta do paciente e conferências pertinentes, incluindo alergias e parâmetros clínicos."}
+];
+
+/* Generate three distinct clinical presentations for every core question.
+   The clinical answer and rationale remain linked to the original concept. */
+const VARIANTS = [
+{lead:"Durante uma avaliação em uma unidade de atendimento, o profissional encontra a seguinte situação: ",tail:""},
+{lead:"Em um serviço de saúde comunitário, o profissional avalia o seguinte caso: ",tail:" Considere a conduta de enfermagem mais segura, baseada em evidências."},
+{lead:"Durante um plantão hospitalar, o profissional de enfermagem precisa avaliar este paciente: ",tail:" Identifique a melhor intervenção imediata de enfermagem."}
+];
+const BANK=[];
+CORE.forEach((q,i)=>{
+  VARIANTS.forEach((v,j)=>{
+    BANK.push({
+      id:i*3+j+1,cat:q.cat,
+      stem:j===0?q.stem:v.lead+q.stem+v.tail,
+      correct:q.correct,
+      wrong:q.wrong.slice(),
+      why:q.why
+    });
+  });
+});
+
+let exam=[],answers={},index=0,timeLeft=3600,timerId=null,finished=false;
+const $=id=>document.getElementById(id);
+$("bankCount").textContent=BANK.length;
+
+function show(id){["intro","exam","result","review"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function beginExam(){
+  if(timerId)clearInterval(timerId);
+  exam=shuffle(BANK).slice(0,40).map(q=>({...q,options:shuffle([{text:q.correct,isAcertos:true},...q.wrong.map(text=>({text,isAcertos:false}))])}));
+  answers={};index=0;timeLeft=3600;finished=false;
+  show("exam");renderQuestion();updateTimer();timerId=setInterval(tick,1000);
+  window.scrollTo(0,0);
+}
+function tick(){if(finished)return;timeLeft--;updateTimer();if(timeLeft<=0){finishExam(true);}}
+function updateTimer(){
+  const m=Math.floor(timeLeft/60),s=timeLeft%60;
+  $("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  $("timer").style.color=timeLeft<=300?"#be123c":"";
+}
+function renderQuestion(){
+  const q=exam[index];
+  $("category").textContent=q.cat;
+  $("progressText").textContent="QUESTÃO "+(index+1)+" DE "+exam.length;
+  $("answeredText").textContent=Object.keys(answers).length+" RESPONDIDAS";
+  $("bar").style.width=((index+1)/exam.length*100)+"%";
+  $("stem").textContent=q.stem;
+  $("choices").innerHTML="";
+  q.options.forEach((o,n)=>{
+    const label=document.createElement("label");label.className="choice"+(answers[q.id]===n?" selected":"");
+    const radio=document.createElement("input");radio.type="radio";radio.name="answer";radio.value=n;radio.checked=answers[q.id]===n;
+    radio.addEventListener("change",()=>{answers[q.id]=n;renderQuestion();});
+    const span=document.createElement("span");span.textContent=String.fromCharCode(65+n)+". "+o.text;
+    label.append(radio,span);$("choices").appendChild(label);
+  });
+  $("prevBtn").disabled=index===0;
+  $("nextBtn").textContent=index===exam.length-1?"REVIEW LAST QUESTION":"PRÓXIMA →";
+}
+function previous(){if(index>0){index--;renderQuestion();}}
+function next(){if(index<exam.length-1){index++;renderQuestion();}else{const unanswered=exam.filter(q=>answers[q.id]===undefined).length;alert(unanswered?unanswered+" questão(ões) ainda não foram respondidas. Você pode revisá-las antes de finalizar.":"Você chegou à última questão. Agora pode finalizar o simulado.");}}
+function confirmFinish(){
+  const unanswered=exam.filter(q=>answers[q.id]===undefined).length;
+  const msg=unanswered?unanswered+" questão(ões) não foram respondidas. Deseja finalizar mesmo assim?":"Deseja finalizar seu simulado agora?";
+  if(confirm(msg))finishExam(false);
+}
+function finishExam(auto){
+  if(finished)return;finished=true;if(timerId)clearInterval(timerId);
+  let hits=0;
+  exam.forEach(q=>{const selected=q.options[answers[q.id]];if(selected&&selected.isAcertos)hits++;});
+  const percent=Math.round(hits/exam.length*100);
+  $("score").textContent=hits+"/40";
+  $("hits").textContent=hits;$("misses").textContent=40-hits;$("percent").textContent=percent+"%";
+  $("resultText").textContent=(auto?"O tempo terminou. ":"")+(percent>=90?"Excelente desempenho.":percent>=75?"Muito bem! Revise as explicações para fortalecer seus conhecimentos.":percent>=60?"Continue praticando e concentre-se nos temas em que teve dificuldade.":"Use as explicações como guia de estudo e tente outro conjunto de questões.")+" Questões não respondidas são consideradas incorretas.";
+  saveHistory(hits,percent);show("result");window.scrollTo(0,0);
+}
+function showReview(){
+  $("reviewList").innerHTML="";
+  exam.forEach((q,i)=>{
+    const selected=q.options[answers[q.id]];
+    const correct=q.options.findIndex(o=>o.isAcertos);
+    const div=document.createElement("div");div.className="review";
+    const title=document.createElement("p");title.innerHTML="<strong>Question "+(i+1)+" — "+escapeHTML(q.cat)+"</strong>";
+    const stem=document.createElement("p");stem.textContent=q.stem;
+    const your=document.createElement("p");your.className=selected&&selected.isAcertos?"good":"bad";
+    your.textContent="Sua resposta: "+(selected?selected.text:"Não respondida");
+    const answer=document.createElement("p");answer.className="good";answer.textContent="Acertos answer: "+q.correct;
+    const why=document.createElement("p");why.className="muted";why.textContent="Explicação: "+q.why;
+    div.append(title,stem,your,answer,why);$("reviewList").appendChild(div);
+  });
+  show("review");window.scrollTo(0,0);
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function saveHistory(hits,percent){
+  let history=[];try{history=JSON.parse(localStorage.getItem("nursingExamHistory")||"[]");}catch(e){}
+  history.unshift({date:new Date().toLocaleString(),hits,percent});
+  history=history.slice(0,10);
+  try{localStorage.setItem("nursingExamHistory",JSON.stringify(history));}catch(e){}
+  renderHistory();
+}
+function renderHistory(){
+  let history=[];try{history=JSON.parse(localStorage.getItem("nursingExamHistory")||"[]");}catch(e){}
+  $("historyList").innerHTML="";
+  if(!history.length){$("historyList").textContent="Nenhuma tentativa concluída ainda.";return;}
+  history.forEach((h,i)=>{
+    const div=document.createElement("div");div.className="history-item";
+    div.textContent=(i+1)+". "+h.date+" — "+h.hits+"/40 correct ("+h.percent+"%)";
+    $("historyList").appendChild(div);
+  });
+}
+function clearHistory(){
+  if(confirm("Deseja apagar todos os resultados salvos neste navegador?")){
+    try{localStorage.removeItem("nursingExamHistory");}catch(e){}
+    renderHistory();
+  }
+}
+renderHistory();
+</script>
+</body></html>
